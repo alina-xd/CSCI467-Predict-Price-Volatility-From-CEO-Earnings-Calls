@@ -1,0 +1,23 @@
+.venv/
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/prices/
+!/data/manual/
+results/
+/checkpoints/
+__pycache__/
+*.pyc
+.DS_Store
+slurm-*.out
+/logs/
+report/
+
+# not needed to reproduce the final results
+*.md
+!/README.md
+*.pdf
+/src.zip
+/scripts/midterm/
+/src/midterm/report_figures.py
+/src/data/ceo_pins_midterm.json
