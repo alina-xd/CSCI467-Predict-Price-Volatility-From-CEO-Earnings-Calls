@@ -99,6 +99,6 @@ python -m src.final.error_analysis_final
 python -m src.final.tables
 ```
 → `results/final/error_analysis/` (by day-1 move, by time of day of the call, the 100-call dev sample) and
-`results/final/FINAL_RESULTS.md` (every table, with 95% paired bootstrap intervals).
+`results/final/FINAL_RESULTS.md` (every RMSE table).
 
 Results are deterministic on the same machine (all seeds fixed).

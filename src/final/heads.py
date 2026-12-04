@@ -38,7 +38,7 @@ import torch.nn as nn
 
 from src.config import FINAL_RESULTS
 from src.eval.metrics import rmse
-from src.final.data import LM, PV, STRUCT, evaluate, load_pred, load_table, parts, seed_everything
+from src.final.data import LM, PV, STRUCT, evaluate, load_table, parts, seed_everything
 from src.final.embed import EMB_DIR, TEXT, load_texts
 
 MODELS = {"D1_bert_pv30": PV, "D2_bert_pv30_dict": PV + LM + STRUCT}
@@ -175,7 +175,7 @@ def grid_search(data, name):
     return {k: cast[k](best[k]) for k in GRID}
 
 
-def fit_seeds(data, cfg, name, keep_part=None, ref="M2_linear"):
+def fit_seeds(data, cfg, name, keep_part=None):
     """Train with every seed; save each seed's RMSE and evaluate the seed-average model."""
     per_seed, preds = [], []
     for seed in SEEDS:
@@ -189,8 +189,7 @@ def fit_seeds(data, cfg, name, keep_part=None, ref="M2_linear"):
               "per_seed": seeds.to_dict("records"),
               "seed_mean": {k: float(seeds[k].mean()) for k in data.parts},
               "seed_sd": {k: float(seeds[k].std()) for k in data.parts}}
-    metrics, _ = evaluate(name, data.split, avg, config, f"final/neural/{data.split}",
-                          ref_preds=load_pred(data.split, ref))
+    metrics, _ = evaluate(name, data.split, avg, config, f"final/neural/{data.split}")
     print(f"[{data.split}] {name}: 5-seed average " + ", ".join(f"{k}={m['rmse']:.4f}" for k, m in metrics.items())
           + " | single seeds " + ", ".join(f"{k}={seeds[k].mean():.4f}±{seeds[k].std():.4f}" for k in data.parts),
           flush=True)
@@ -225,8 +224,8 @@ def main():
     elif args.exp == "ablations":
         final = final_model()
         data = Data(df, "time", MODELS[final], chunks)
-        fit_seeds(data, best_config(final), f"{final}__prepared_only", keep_part=0, ref=final)
-        fit_seeds(data, best_config(final), f"{final}__qa_only", keep_part=1, ref=final)
+        fit_seeds(data, best_config(final), f"{final}__prepared_only", keep_part=0)
+        fit_seeds(data, best_config(final), f"{final}__qa_only", keep_part=1)
 
     elif args.exp == "company":
         for name, numeric in MODELS.items():

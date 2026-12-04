@@ -15,7 +15,6 @@ import pandas as pd
 
 from src.config import CALLS_PATH, FINAL_RESULTS, LM_FEATURES_PATH
 from src.eval.metrics import rmse, save_run
-from src.final.metrics import paired_bootstrap
 from src.midterm.linear import LM, STRUCTURAL
 
 PV = ["pv30"]
@@ -38,18 +37,11 @@ def parts(df, split):
     return {p: df[df[col] == p] for p in names}
 
 
-def evaluate(name, split, preds, config, subdir, ref_preds=None):
-    """preds: part -> (frame with y, pred array). Saves metrics (+ paired bootstrap vs the
-    baseline M1 and, if given, a reference model) and the per-call predictions."""
+def evaluate(name, split, preds, config, subdir):
+    """preds: part -> (frame with y, pred array). Saves the RMSE of each part and the per-call predictions."""
     metrics, rows = {}, []
     for part, (d, p) in preds.items():
-        m = {"rmse": rmse(d.y, p), "n": int(len(d))}
-        if part != "train":
-            m["vs_M1"] = paired_bootstrap(d.y, p, d.pv30)
-            if ref_preds is not None:
-                ref = ref_preds.set_index("call_id").loc[d.call_id, "pred"].to_numpy()
-                m["vs_ref"] = paired_bootstrap(d.y, p, ref)
-        metrics[part] = m
+        metrics[part] = {"rmse": rmse(d.y, p), "n": int(len(d))}
         rows.append(pd.DataFrame({"call_id": d.call_id.to_numpy(), "part": part, "y": d.y.to_numpy(), "pred": p}))
     save_run(f"{split}__{name}", config, metrics, subdir=subdir)
     pred = pd.concat(rows, ignore_index=True)
